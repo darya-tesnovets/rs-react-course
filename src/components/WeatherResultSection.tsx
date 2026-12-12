@@ -16,8 +16,12 @@ export function WeatherResultSection({
   isSaved,
   onSave,
 }: WeatherResultSectionProps) {
+  if (status === 'idle') {
+    return null;
+  }
+
   return (
-    <>
+    <section className="current-panel" aria-label="Current weather">
       {status === 'loading' && <output className="status-message">Loading…</output>}
       {status === 'error' && (
         <p className="alert-message" role="alert">
@@ -27,6 +31,6 @@ export function WeatherResultSection({
       {status === 'success' && result && (
         <WeatherCard result={result} isSaved={isSaved} onSave={onSave} />
       )}
-    </>
+    </section>
   );
 }

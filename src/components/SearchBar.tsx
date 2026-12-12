@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import type { ChangeEvent, SubmitEvent } from 'react';
+import type { SubmitEvent } from 'react';
+import { CitySearchInput } from './CitySearchInput';
+import { UnitsSelect } from './UnitsSelect';
 import type { Units } from '../weatherTypes';
 
 interface SearchBarProps {
@@ -22,33 +24,11 @@ export function SearchBar({ loading, onSearch }: SearchBarProps) {
     onSearch(trimmedCity, units);
   }
 
-  function handleUnitsChange(event: ChangeEvent<HTMLSelectElement>) {
-    const value = event.currentTarget.value;
-    if (value === 'metric' || value === 'imperial') {
-      setUnits(value);
-    }
-  }
-
   return (
     <form className="search-form" onSubmit={handleSubmit}>
-      <div className="search-field search-field--city">
-        <label htmlFor="city-search">City</label>
-        <input
-          id="city-search"
-          name="city"
-          type="search"
-          value={city}
-          onChange={(event) => setCity(event.target.value)}
-        />
-      </div>
+      <CitySearchInput value={city} onChange={setCity} />
 
-      <div className="search-field">
-        <label htmlFor="units">Units</label>
-        <select id="units" name="units" value={units} onChange={handleUnitsChange}>
-          <option value="metric">Metric (°C)</option>
-          <option value="imperial">Imperial (°F)</option>
-        </select>
-      </div>
+      <UnitsSelect value={units} onChange={setUnits} />
 
       <button
         className="button button--primary"

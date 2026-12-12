@@ -208,7 +208,7 @@
 
 - **Did:** Chose to extract JSX into a child component as the next step toward reducing `App` complexity.
 - **Options considered:** Extract rendered JSX into a component, extract search state/effect into a custom hook, or first manually verify and deploy. Criteria: ownership of JSX versus state/effects, reuse/testability, and avoiding abstraction solely to silence lint. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`) and Custom Hooks; `docs/TASK.md` → Technical Requirements.
-- **Decision & justification:** The student chose JSX extraction as “самая очевидная оптимизация из предложенных”.
+- **Decision & justification:** The student chose JSX extraction as “the most straightforward optimization among those discussed”.
 - **Concepts explained:** A child component can own presentation while receiving the data and callbacks it needs through props.
 - **TODO:** Choose which portion of the dashboard JSX should become the child component.
 
@@ -219,3 +219,123 @@
 - **Decision & justification:** The student chose a light theme with a cool-blue accent and a wide responsive dashboard based on personal preference.
 - **Concepts explained:** A responsive grid can place current weather and saved locations side by side on wider screens and stack them on smaller screens.
 - **TODO:** Tests, build, and format pass. Oxlint reports max-lines warnings for `App` (101), `SearchBar` (53), and `SavedItem` (55); review component boundaries separately.
+
+## 2026-12-12 - Extracting saved-location refresh effect
+
+- **Did:** Extracted each saved item's refetch effect into `useSavedLocationRefresh`; request state transitions and stale-response cleanup are unchanged. Existing refetch RTL coverage passes.
+- **Options considered:** Move the full effect to a custom hook, keep the effect in the component but extract the async function, or keep the logic inline. Criteria: readability, lifecycle ownership, reuse/testing, and reducing component length. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`) and Custom Hooks.
+- **Decision & justification:** The student chose a custom hook to meet the line-count constraint and because the effect forms a cohesive functional unit.
+- **Concepts explained:** A custom hook can encapsulate an effect and its cleanup while remaining attached to the calling component's lifecycle.
+- **TODO:** None for this refactor. Coverage is 93.15% statements, 82.29% branches, 97.87% functions, and 92.9% lines. The `SavedItem` line-count warning is resolved; warnings remain in `App` and `SearchBar`.
+
+## 2026-12-12 - Extracting the controlled units selector
+
+- **Did:** Added a controlled `UnitsSelect` child while keeping form state in `SearchBar`. All existing tests and coverage thresholds pass.
+- **Options considered:** A controlled child receiving value/change callback, a child owning units state, or keeping the selector inline. Criteria: form-state ownership, prop/handler complexity, readability, and reuse. Reading: `docs/TASK.md` → Features 2 and 8; Technical Requirements → UI decomposition.
+- **Decision & justification:** The student chose the controlled child because the parent should own and use all form data.
+- **Concepts explained:** A controlled child renders the value supplied by its parent and reports validated changes through a callback.
+- **TODO:** None for this extraction. `SearchBar` and `SavedItem` no longer produce max-lines warnings; the existing warning in `App` remains.
+
+## 2026-12-12 - Extracting the controlled city input
+
+- **Did:** Added a controlled `CitySearchInput` child while keeping the city draft and form submission in `SearchBar`. Tests, build, format, and coverage checks pass.
+- **Options considered:** A controlled child with parent-owned state, a child that owns its own state, or keeping the input inline. Criteria: symmetry with `UnitsSelect`, form-state ownership, prop count, and whether the parent becomes clearer. Reading: `docs/TASK.md` → Features 2 and 8, Technical Requirements → UI decomposition; `docs/hooks.md` → Basic Hooks (`useState`).
+- **Decision & justification:** The student chose a controlled child for symmetry with the units selector.
+- **Concepts explained:** The parent can own both form values while controlled input components receive values and report edits through callbacks.
+- **TODO:** None for this extraction. Only the existing `App` max-lines warning remains.
+
+## 2026-12-12 - Extracting SavedItem component
+
+- **Did:** Moved the individual saved-location item into `SavedItem.tsx`; `SavedLocations.tsx` now handles the empty state and list mapping. All tests, build, format, and coverage checks pass.
+- **Options considered:** Move it into `SavedItem.tsx`, keep it colocated because only the list uses it, or split its contents without changing files. Criteria: file/component size, coupling, testability, and navigation overhead. Reading: `docs/TASK.md` → Feature 4 and Technical Requirements → UI decomposition.
+- **Decision & justification:** The student chose a separate file to improve readability and reduce component/file size.
+- **Concepts explained:** `SavedLocations` can remain responsible for empty/list rendering while `SavedItem` owns one location's display and actions.
+- **TODO:** None for this extraction. Coverage remains above the task thresholds; only the existing `App` max-lines warning remains.
+
+## 2026-12-12 - Extracting the search panel
+
+- **Did:** Moved the complete search section, heading, and `SearchBar` into `SearchPanel`. All 14 tests, build, format, and coverage checks pass.
+- **Options considered:** Extract the complete panel, extract only its wrapper/heading, or leave the compact section inline. Criteria: section cohesion, prop count, `App` readability, and avoiding a wrapper without responsibility. Reading: `docs/TASK.md` → Feature 2 and Technical Requirements → UI decomposition.
+- **Decision & justification:** The student chose the complete panel because it is a separate section with isolated logic.
+- **Concepts explained:** `SearchPanel` can own section presentation while receiving the loading state and search callback from `App`.
+- **TODO:** None for this extraction. Coverage is 93.28% statements; the `App` max-lines warning remains (95 lines).
+
+## 2026-12-12 - Moving the saved-locations panel
+
+- **Did:** Moved the saved panel wrapper and heading into `SavedLocations`, which now owns the full section, empty state, and list. All tests, build, format, and coverage checks pass.
+- **Options considered:** Expand `SavedLocations` to include section/header/list, add a separate `SavedLocationsPanel` wrapper, or leave the composition in `App`. Criteria: section cohesion, reuse of the list independently, component count, and reducing `App` responsibility. Reading: `docs/TASK.md` → Feature 4 and Technical Requirements → UI decomposition.
+- **Decision & justification:** The student chose section-based UI decomposition.
+- **Concepts explained:** A feature section component can own its semantic wrapper, heading, empty state, and list while receiving collection data and actions as props.
+- **TODO:** None for this extraction. Coverage is 93.19% statements; the `App` max-lines warning remains (89 lines).
+
+## 2026-12-12 - Making the weather result section self-contained
+
+- **Did:** Moved the `.current-panel` wrapper into `WeatherResultSection`; it now returns nothing while status is idle. Existing search behavior remains covered and all checks pass.
+- **Options considered:** Move wrapper and idle condition together, move only the wrapper while leaving the condition in `App`, or keep the current content-only component. Criteria: section ownership, conditional visibility, layout responsibility, and remaining `App` complexity. Reading: `docs/TASK.md` → Features 2–3 and Technical Requirements → UI decomposition.
+- **Decision & justification:** The student chose the whole wrapper and idle condition so the section is self-contained.
+- **Concepts explained:** A component can encapsulate both whether a section is rendered and its semantic/layout wrapper.
+- **TODO:** None for this extraction. Coverage is 93.28% statements; the `App` max-lines warning remains (85 lines).
+
+## 2026-12-12 - Extracting dashboard header and footer
+
+- **Did:** Extracted static header and footer markup into `DashboardHeader` and `DashboardFooter`. Existing tests, build, format, and coverage checks pass.
+- **Options considered:** Extract `DashboardHeader` and `DashboardFooter` separately, use one `DashboardLayout` wrapper, or keep the small static markup in `App`. Criteria: readability, presentation responsibility/reuse, added files and props, and simplification of `App`. Reading: `docs/TASK.md` → Technical Requirements → UI decomposition.
+- **Decision & justification:** The student chose separate presentation-only components for readability, consistency, and to keep `App` focused.
+- **Concepts explained:** Presentational components can own static UI markup without owning application state or behavior.
+- **TODO:** None for this extraction. Coverage is 93.37% statements; the `App` max-lines warning remains (77 lines).
+
+## 2026-12-12 - Naming the saved locations panel
+
+- **Did:** Renamed the component and file to `SavedLocationsPanel`, and updated its App usage. Tests, build, and format pass.
+- **Options considered:** Rename file and component together, rename only the exported symbol, or retain the existing name. Criteria: consistency with `SearchPanel`, naming precision, and matching file/export names.
+- **Decision & justification:** The student confirmed `SavedLocationsPanel` for consistency.
+- **Concepts explained:** Component names can communicate that they own a complete UI section, not only its data list.
+- **TODO:** None for this rename. The existing `App` max-lines warning remains (77 lines).
+
+## 2026-12-12 - Extracting the weather search effect
+
+- **Did:** Extracted the search-fetch effect and its status/result/error state into `useWeatherSearch`; `App` retains the submitted request and saved-location persistence effect. Tests, build, format, and coverage pass; lint is clean.
+- **Options considered:** Pass `request` into a hook that returns `status/result/error`, let the hook own the request and expose a `search` action, or keep the effect in `App`. Criteria: submitted-request ownership, hook API clarity, and isolated fetch-lifecycle testing. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`) and Custom Hooks.
+- **Decision & justification:** The student chose a hook that accepts `request` and returns `status/result/error` because “the logic seems more transparent”.
+- **Concepts explained:** The custom hook groups fetch state, effect execution, and stale-response cleanup while `App` retains the submitted request; persistence is a separate effect and remains in `App`.
+- **TODO:** None for this extraction. Coverage is 93.46% statements; both Effects left in `App`/other hooks retain their existing behavior.
+
+## 2026-12-12 - Handling localStorage write failures
+
+- **Did:** Chose a callback-based mechanism for reporting `localStorage` write failures rather than silently swallowing them.
+- **Options considered:** Return an error value from `useLocalStorage` for the caller to render, or pass an error callback so the caller owns reporting. Criteria: hook API flexibility, UI coupling, and explicit handling. Reading: `docs/TASK.md` → Features 3 and 5; `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:** The student chose a callback because it is “a more flexible solution”.
+- **Concepts explained:** Removing a comment does not change the `catch`; the write error must be routed somewhere observable.
+- **TODO:** Implement callback reporting for storage access failures and display the chosen inline message.
+
+## 2026-12-12 - Choosing localStorage error feedback
+
+- **Did:** Chose to surface a failed persistence write as an inline message in the dashboard.
+- **Options considered:** Show an inline message, log only to the console, or both. Criteria: user awareness, diagnostic value, and keeping the console clean.
+- **Decision & justification:** The student chose inline feedback, citing the requirement for a clear human-readable failure message and a clean console.
+- **Concepts explained:** The callback lets the custom hook report storage failure while `App` owns its user-facing presentation.
+- **TODO:** Implement the inline message and its recovery behavior.
+
+## 2026-12-12 - Clearing localStorage error feedback
+
+- **Did:** Chose to clear the storage error message after a later successful write rather than requiring manual dismissal.
+- **Options considered:** Keep the message until manually dismissed, or clear it automatically after persistence succeeds. Criteria: preserving useful feedback versus adding recovery UI/state complexity.
+- **Decision & justification:** The student chose automatic clearing because the issue is unlikely and extra handling logic should be avoided.
+- **Concepts explained:** A successful write can notify the same callback that the previous persistence error is resolved.
+- **TODO:** Implement the callback and inline error display; retain the selected invalid-JSON fallback.
+
+## 2026-12-12 - Letting localStorage write failures propagate
+
+- **Did:** Decided to remove the write-side `try/catch` and allow persistence errors to propagate.
+- **Options considered:** Keep the catch and fallback, remove the catch and accept an uncaught effect error, or move the Error Boundary above `App`. Criteria: hook simplicity, failure visibility, and recovery. Reading: `docs/TASK.md` → Features 5 and 7; `docs/README.md` → Error Boundary.
+- **Decision & justification:** The student chose to let the write failure propagate because it is unlikely and handling it would complicate the hook.
+- **Concepts explained:** The current Error Boundary is rendered inside `App`, so it is not an ancestor capable of catching an error from `App`'s effect.
+- **TODO:** Remove only the write-side catch; keep the existing read/invalid-JSON fallback behavior and verify.
+
+## 2026-12-12 - Applying localStorage write behavior
+
+- **Did:** Removed the `try/catch` around `localStorage.setItem`; retained the read fallback and malformed-JSON behavior.
+- **Options considered:** Followed the selected option and criteria recorded above.
+- **Decision & justification:** Applied the student's choice to let rare write failures propagate rather than add handling to the hook.
+- **Concepts explained:** A write failure from this effect is not caught by the Error Boundary nested inside `App`.
+- **TODO:** Three hook tests, build, lint, and format checks pass.

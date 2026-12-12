@@ -17,11 +17,7 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, Dispatch<S
   });
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // State remains usable if browser storage is unavailable.
-    }
+    window.localStorage.setItem(key, JSON.stringify(value));
   }, [key, value]);
 
   return [value, setValue];
