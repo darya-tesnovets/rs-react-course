@@ -339,3 +339,27 @@
 - **Decision & justification:** Applied the student's choice to let rare write failures propagate rather than add handling to the hook.
 - **Concepts explained:** A write failure from this effect is not caught by the Error Boundary nested inside `App`.
 - **TODO:** Three hook tests, build, lint, and format checks pass.
+
+## 2026-12-12 - Targeting component tests
+
+- **Did:** Chose focused component tests only for behavior not already covered by the App-level tests.
+- **Options considered:** Test only uncovered behavior, test every component in isolation, or select specific components. Criteria: unique user-visible behavior, avoiding duplicate coverage, and the remaining coverage gap. Reading: `docs/README.md` → Vitest / RTL; `docs/TASK.md` → Feature 8.
+- **Decision & justification:** The student chose to focus on uncovered behavior because coverage is incomplete.
+- **Concepts explained:** RTL component tests should exercise user-visible behavior rather than component implementation details.
+- **TODO:** Confirm which uncovered component states to test.
+
+## 2026-12-12 - Selecting component test cases
+
+- **Did:** Selected SearchBar empty/whitespace and loading-disabled states, plus SavedItem loading/disabled-refetch and error-alert states.
+- **Options considered:** Test the uncovered SearchBar states, the SavedItem refresh states, both sets, or other specified behavior. Criteria: user-visible behavior and avoiding duplication with existing App-level flows.
+- **Decision & justification:** The student chose both sets to improve component coverage.
+- **Concepts explained:** Network-dependent component tests must mock external requests; UI assertions should focus on accessible, visible states.
+- **TODO:** Add focused RTL tests for the selected states.
+
+## 2026-12-12 - Adding focused component tests
+
+- **Did:** Added SearchBar tests for empty/whitespace input and loading-disabled behavior, and SavedItem tests for the refreshing state, disabled refetch, and visible error alert.
+- **Options considered:** Followed the selected strategy of testing uncovered user-visible component behavior without duplicating App-level flows.
+- **Decision & justification:** Implemented the student's selected test cases to improve component coverage.
+- **Concepts explained:** SavedItem's network request is mocked; assertions target accessible text and button states rather than implementation details.
+- **TODO:** All 18 tests pass; build, lint, and format checks pass.
